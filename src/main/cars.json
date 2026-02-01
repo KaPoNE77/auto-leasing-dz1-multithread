@@ -1,0 +1,92 @@
+[ {
+  "vin" : "67990AJ92TA56DPK9",
+  "brand" : "",
+  "model" : "123123",
+  "year" : 12312312,
+  "price" : 1000000,
+  "statusAboutLeasing" : "IN_LEASING"
+}, {
+  "vin" : "659D0AJ92TA56DPK9",
+  "brand" : "21212",
+  "model" : "33333",
+  "year" : 2020,
+  "price" : 5067146,
+  "statusAboutLeasing" : "IN_LEASING"
+}, {
+  "vin" : "456789JHNFGHJKJLL",
+  "brand" : "67890",
+  "model" : "67890-=",
+  "year" : 2013,
+  "price" : 4567890,
+  "statusAboutLeasing" : "IN_LEASING"
+}, {
+  "vin" : "HJKJLL456789JHNFG",
+  "brand" : "машина",
+  "model" : "какая-то",
+  "year" : 2020,
+  "price" : 25000000,
+  "statusAboutLeasing" : "AVAILABLE_FOR_LEASING"
+}, {
+  "vin" : "273LCJL89JHNTA56D",
+  "brand" : "56789",
+  "model" : "lada",
+  "year" : 2001,
+  "price" : 120000,
+  "statusAboutLeasing" : "AVAILABLE_FOR_LEASING"
+}, {
+  "vin" : "65AT30BNYREW1230J",
+  "brand" : "8",
+  "model" : "9",
+  "year" : 2010,
+  "price" : 315000,
+  "statusAboutLeasing" : "AVAILABLE_FOR_LEASING"
+}, {
+  "vin" : "REW1230J1LCJBLE10",
+  "brand" : "2",
+  "model" : "",
+  "year" : 2023,
+  "price" : 4000000,
+  "statusAboutLeasing" : "AVAILABLE_FOR_LEASING"
+}, {
+  "vin" : "0876ASDFGHJK45678",
+  "brand" : "fghjkl",
+  "model" : "0oij",
+  "year" : 2001,
+  "price" : 3100000,
+  "statusAboutLeasing" : "AVAILABLE_FOR_LEASING"
+}, {
+  "vin" : "BBC17JB147AR22718",
+  "brand" : "Lambo",
+  "model" : "Huyambo",
+  "year" : 2019,
+  "price" : 3050000,
+  "statusAboutLeasing" : "AVAILABLE_FOR_LEASING"
+}, {
+  "vin" : "11111111111111111",
+  "brand" : "выаираыв",
+  "model" : "гплд",
+  "year" : 2021,
+  "price" : 1000000,
+  "statusAboutLeasing" : "AVAILABLE_FOR_LEASING"
+}, {
+  "vin" : "67990AJ92TA56DPK9",
+  "brand" : "",
+  "model" : "123123",
+  "year" : 12312312,
+  "price" : 1000000,
+  "statusAboutLeasing" : "IN_LEASING"
+}, {
+  "vin" : "659D0AJ92TA56DPK9",
+  "brand" : "21212",
+  "model" : "33333",
+  "year" : 2020,
+  "price" : 5067146,
+  "statusAboutLeasing" : "IN_LEASING"
+}, {
+  "vin" : "456789JHNFGHJKJLL",
+  "brand" : "67890",
+  "model" : "67890-=",
+  "year" : 2013,
+  "price" : 4567890,
+  "statusAboutLeasing" : "IN_LEASING"
+} ]

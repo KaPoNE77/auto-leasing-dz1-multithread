@@ -1,0 +1,254 @@
+[ {
+  "number" : 1,
+  "duration" : 12,
+  "downPayment" : 100000,
+  "rate" : 18,
+  "leasingContractStatus" : "ACTIVE",
+  "car" : {
+    "vin" : "67990AJ92TA56DPK9",
+    "brand" : "",
+    "model" : "123123",
+    "year" : 12312312,
+    "price" : 1000000,
+    "statusAboutLeasing" : "IN_LEASING"
+  },
+  "customer" : {
+    "id" : 4,
+    "name" : "Хренов Фантаз Напрячьевич",
+    "passport" : "9054836821",
+    "phone" : "+7582231234"
+  },
+  "payments" : [ {
+    "paymentNumber" : 1,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 2,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 3,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 4,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 5,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 6,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 7,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 8,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 9,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 10,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 11,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 12,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  } ]
+}, {
+  "number" : 2,
+  "duration" : 4,
+  "downPayment" : 500000,
+  "rate" : 18,
+  "leasingContractStatus" : "ACTIVE",
+  "car" : {
+    "vin" : "67990AJ92TA56DPK9",
+    "brand" : "",
+    "model" : "123123",
+    "year" : 12312312,
+    "price" : 1000000,
+    "statusAboutLeasing" : "IN_LEASING"
+  },
+  "customer" : {
+    "id" : 1,
+    "name" : "src main something",
+    "passport" : "0987654321",
+    "phone" : "+0987654321"
+  },
+  "payments" : [ {
+    "paymentNumber" : 1,
+    "amount" : 129722.39,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 2,
+    "amount" : 129722.39,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 3,
+    "amount" : 129722.39,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 4,
+    "amount" : 129722.39,
+    "status" : "UNPAID"
+  } ]
+}, {
+  "number" : 3,
+  "duration" : 6,
+  "downPayment" : 2500000,
+  "rate" : 18,
+  "leasingContractStatus" : "ACTIVE",
+  "car" : {
+    "vin" : "659D0AJ92TA56DPK9",
+    "brand" : "21212",
+    "model" : "33333",
+    "year" : 2020,
+    "price" : 5067146,
+    "statusAboutLeasing" : "IN_LEASING"
+  },
+  "customer" : {
+    "id" : 4,
+    "name" : "Хренов Фантаз Напрячьевич",
+    "passport" : "9054836821",
+    "phone" : "+7582231234"
+  },
+  "payments" : [ {
+    "paymentNumber" : 1,
+    "amount" : 450598.85,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 2,
+    "amount" : 450598.85,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 3,
+    "amount" : 450598.85,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 4,
+    "amount" : 450598.85,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 5,
+    "amount" : 450598.85,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 6,
+    "amount" : 450598.85,
+    "status" : "UNPAID"
+  } ]
+}, {
+  "number" : 4,
+  "duration" : 12,
+  "downPayment" : 100000,
+  "rate" : 18,
+  "leasingContractStatus" : "ACTIVE",
+  "car" : {
+    "vin" : "67990AJ92TA56DPK9",
+    "brand" : "",
+    "model" : "123123",
+    "year" : 12312312,
+    "price" : 1000000,
+    "statusAboutLeasing" : "IN_LEASING"
+  },
+  "customer" : {
+    "id" : 4,
+    "name" : "Хренов Фантаз Напрячьевич",
+    "passport" : "9054836821",
+    "phone" : "+7582231234"
+  },
+  "payments" : [ {
+    "paymentNumber" : 1,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 2,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 3,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 4,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 5,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 6,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 7,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 8,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 9,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 10,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 11,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 12,
+    "amount" : 82511.99,
+    "status" : "UNPAID"
+  } ]
+}, {
+  "number" : 5,
+  "duration" : 3,
+  "downPayment" : 3000000,
+  "rate" : 18,
+  "leasingContractStatus" : "CLOSED",
+  "car" : {
+    "vin" : "456789JHNFGHJKJLL",
+    "brand" : "67890",
+    "model" : "67890-=",
+    "year" : 2013,
+    "price" : 4567890,
+    "statusAboutLeasing" : "IN_LEASING"
+  },
+  "customer" : {
+    "id" : 5,
+    "name" : "Обычнов Человек Человекович",
+    "passport" : "5094836821",
+    "phone" : "+7285231234"
+  },
+  "payments" : [ {
+    "paymentNumber" : 1,
+    "amount" : 538386.71,
+    "status" : "PAID"
+  }, {
+    "paymentNumber" : 2,
+    "amount" : 538386.71,
+    "status" : "PAID"
+  }, {
+    "paymentNumber" : 3,
+    "amount" : 538386.71,
+    "status" : "PAID"
+  } ]
+} ]

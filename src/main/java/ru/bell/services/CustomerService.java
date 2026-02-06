@@ -104,29 +104,52 @@ public class CustomerService {
      * @return найденный клиент либо {@code null}, если клиент не найден
      * или ввод некорректен
      */
-    public Customer searchForLeasingContract(String parameter) {
+//    public Customer searchForLeasingContract(String parameter) {
+//
+//        if (idValidation(parameter)) {
+//            return findCustomer(
+//                    c -> c.getId() == Integer.parseInt(parameter),
+//                    "Клиент с таким ID не найден"
+//            );
+//        }
+//        if (customerValidation(parameter)) {
+//            return findCustomer(
+//                    c -> c.getName().equals(parameter),
+//                    "Клиент с таким ФИО не найден"
+//            );
+//        }
+//        if (phoneValidation(parameter)) {
+//            return findCustomer(
+//                    c -> c.getPhone().equals(parameter),
+//                    "Клиент с таким телефоном не найден"
+//            );
+//        }
+//
+//        System.out.println("Некорректный ввод");
+//        return null;
+//    }
+
+    public List<Customer> searchForLeasingContract(String parameter) {
 
         if (idValidation(parameter)) {
-            return findCustomer(
-                    c -> c.getId() == Integer.parseInt(parameter),
-                    "Клиент с таким ID не найден"
-            );
-        }
-        if (customerValidation(parameter)) {
-            return findCustomer(
-                    c -> c.getName().equals(parameter),
-                    "Клиент с таким ФИО не найден"
-            );
-        }
-        if (phoneValidation(parameter)) {
-            return findCustomer(
-                    c -> c.getPhone().equals(parameter),
-                    "Клиент с таким телефоном не найден"
-            );
+            return customers.stream()
+                    .filter(c -> c.getId() == Integer.parseInt(parameter))
+                    .toList();
         }
 
-        System.out.println("Некорректный ввод");
-        return null;
+        if (phoneValidation(parameter)) {
+            return customers.stream()
+                    .filter(c -> c.getPhone().equals(parameter))
+                    .toList();
+        }
+
+        if (customerValidation(parameter)) {
+            return customers.stream()
+                    .filter(c -> c.getName().equalsIgnoreCase(parameter))
+                    .toList();
+        }
+
+        return List.of(); // пусто — некорректный ввод или не найдено
     }
 
     /**

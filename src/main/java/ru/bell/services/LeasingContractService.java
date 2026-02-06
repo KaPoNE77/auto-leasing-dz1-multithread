@@ -68,7 +68,7 @@ public class LeasingContractService {
     /**
      * Форматтер для отображения денежных значений.
      */
-    private final DecimalFormat df = new DecimalFormat("0.00");
+    private final DecimalFormat df = new DecimalFormat("0,00");
 
     /**
      * Создаёт экземпляр сервиса лизинговых договоров.
@@ -268,9 +268,26 @@ public class LeasingContractService {
      *
      * @return оплаченный платёж
      */
-    public Payment payNextPayment() {
+    public Payment peekNextPayment() {
+        if (leasingContract == null) {
+            System.out.println("Сначала выберите договор");
+            return null;
+        }
+        return leasingContract.peekNextPayment();
+    }
 
-        return leasingContract.payNextPayment();
+    public Payment payNextPayment() {
+        if (leasingContract == null) {
+            System.out.println("Сначала выберите договор");
+            return null;
+        }
+
+        Payment paid = leasingContract.payNextPayment();
+        if (paid == null) {
+            System.out.println("Неоплаченных платежей нет");
+            return null;
+        }
+        return paid;
     }
 
     /**

@@ -3,12 +3,19 @@ package ru.bell.ui;
 import ru.bell.model.Payment;
 import ru.bell.services.LeasingContractService;
 
+import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.List;
+import java.util.Locale;
 import java.util.Scanner;
 
 import static ru.bell.constant.Constants.NOT_FOUND_REPEAT;
+import static ru.bell.validate.InputValidation.changeDotOnComma;
+import static ru.bell.validate.InputValidation.normalize;
+import static util.FormatUtils.formatRuble;
+import static util.FormatUtils.formatRubleWithCents;
 
 /**
  * Консольное меню для работы с платежами по лизинговым договорам.
@@ -27,10 +34,16 @@ public class PaymentsMenu {
      * Сканер для чтения пользовательского ввода из консоли.
      */
     private final Scanner scanner = new Scanner(System.in);
+
+    DecimalFormatSymbols symbols = new DecimalFormatSymbols(new Locale("ru", "RU"));
+    DecimalFormat df = new DecimalFormat("0.00", symbols);
+
+
+
     /**
      * Форматтер для отображения денежных сумм.
      */
-    private final DecimalFormat df = new DecimalFormat("0.00");
+//    private final DecimalFormat df = new DecimalFormat("0,00");
 
     /**
      * Сервис для работы с лизинговыми договорами и платежами.
@@ -81,30 +94,38 @@ public class PaymentsMenu {
 
             switch (choice) {
                 case 1:
-                    System.out.println("Зарегистрировать платёж: ");
-
                     System.out.println("Введите номер договора: ");
                     String contractNumber = scanner.nextLine();
-                    boolean check = leasingContractService.checkContractStatus(contractNumber);
-                    if (check) {
+
+                    boolean closed = leasingContractService.checkContractStatus(contractNumber);
+                    if (closed) {
                         System.out.println("Все платежи выполнены. Договор закрыт.");
                         break;
                     }
-                    Payment payment = leasingContractService.payNextPayment();
 
-                    df.setRoundingMode(RoundingMode.HALF_UP);
-                    String sumAmount = df.format(payment.getAmount());
+                    Payment payment = leasingContractService.peekNextPayment();
+                    if (payment == null) {
+                        System.out.println("Нет неоплаченных платежей");
+                        break;
+                    }
 
-                    System.out.printf("Текущий платеж: %s ₽ (месяц %s)", sumAmount,
+                    System.out.printf("Текущий платёж: %s (месяц %s)%n", formatRubleWithCents(payment.getAmount()),
                             payment.getPaymentNumber());
 
                     System.out.println("Введите сумму: ");
-                    String sumOfPay = scanner.nextLine();
-
-                    if (sumAmount.equals(sumOfPay)) {
+                    String raw = scanner.nextLine().trim().replace(",", ".");
+                    BigDecimal input;
+                    try {
+                        input = new BigDecimal(raw);
+                    } catch (NumberFormatException e) {
+                        System.out.println("Некорректная сумма");
+                        break;
+                    }
+                    if (payment.getAmount().compareTo(input) == 0) {
+                        Payment paid = leasingContractService.payNextPayment();
                         leasingContractService.save();
                         leasingContractService.setClosedContractAfterLastPayment();
-                        System.out.println("Платеж зачислен!");
+                        System.out.println("Платёж зачислен!");
                     } else {
                         System.out.println("Платёж НЕ зачислен");
                     }

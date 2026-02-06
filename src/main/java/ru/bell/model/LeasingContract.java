@@ -231,6 +231,19 @@ public class LeasingContract {
     }
 
     /**
+     * Метод peekNextPayment() без изменения статуса платежа
+     * @return возвращаем первый неоплаченный платёж
+     */
+    public Payment peekNextPayment() {
+        if (payments == null) return null;
+
+        return payments.stream()
+                .filter(p -> p.getStatus() == PaymentStatus.UNPAID)
+                .findFirst()
+                .orElse(null);
+    }
+
+    /**
      * Оплачивает следующий неоплаченный платёж.
      *
      * <p>Метод находит первый платёж со статусом {@link PaymentStatus#UNPAID},
@@ -240,12 +253,11 @@ public class LeasingContract {
      * @throws IllegalStateException если все платежи уже оплачены
      */
     public Payment payNextPayment() {
-        Payment payment = payments.stream()
-                .filter(p -> p.getStatus() == PaymentStatus.UNPAID)
-                .findFirst()
-                .orElse(null);
 
+        Payment payment = peekNextPayment();
+        if (payment == null) return null;
         payment.setStatus(PaymentStatus.PAID);
         return payment;
+
     }
 }

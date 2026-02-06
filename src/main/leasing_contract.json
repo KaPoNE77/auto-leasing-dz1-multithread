@@ -251,4 +251,299 @@
     "amount" : 538386.71,
     "status" : "PAID"
   } ]
+}, {
+  "number" : 6,
+  "duration" : 3,
+  "downPayment" : 5000000,
+  "rate" : 18,
+  "leasingContractStatus" : "ACTIVE",
+  "car" : {
+    "vin" : "HJKJLL456789JHNFG",
+    "brand" : "машина",
+    "model" : "какая-то",
+    "year" : 2020,
+    "price" : 25000000,
+    "statusAboutLeasing" : "IN_LEASING"
+  },
+  "customer" : null,
+  "payments" : [ {
+    "paymentNumber" : 1,
+    "amount" : 6867659.20,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 2,
+    "amount" : 6867659.20,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 3,
+    "amount" : 6867659.20,
+    "status" : "UNPAID"
+  } ]
+}, {
+  "number" : 7,
+  "duration" : 4,
+  "downPayment" : 43765.89,
+  "rate" : 18,
+  "leasingContractStatus" : "ACTIVE",
+  "car" : {
+    "vin" : "273LCJL89JHNTA56D",
+    "brand" : "56789",
+    "model" : "lada",
+    "year" : 2001,
+    "price" : 120000,
+    "statusAboutLeasing" : "IN_LEASING"
+  },
+  "customer" : {
+    "id" : 2,
+    "name" : "Бобров Бобёр Бобёрович",
+    "passport" : "1231231234",
+    "phone" : "+1231231234"
+  },
+  "payments" : [ {
+    "paymentNumber" : 1,
+    "amount" : 19778.54,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 2,
+    "amount" : 19778.54,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 3,
+    "amount" : 19778.54,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 4,
+    "amount" : 19778.54,
+    "status" : "UNPAID"
+  } ]
+}, {
+  "number" : 8,
+  "duration" : 4,
+  "downPayment" : 45700.78,
+  "rate" : 18,
+  "leasingContractStatus" : "ACTIVE",
+  "car" : {
+    "vin" : "65AT30BNYREW1230J",
+    "brand" : "8",
+    "model" : "9",
+    "year" : 2010,
+    "price" : 315000,
+    "statusAboutLeasing" : "IN_LEASING"
+  },
+  "customer" : {
+    "id" : 2,
+    "name" : "Бобров Бобёр Бобёрович",
+    "passport" : "1231231234",
+    "phone" : "+1231231234"
+  },
+  "payments" : [ {
+    "paymentNumber" : 1,
+    "amount" : 69868.28,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 2,
+    "amount" : 69868.28,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 3,
+    "amount" : 69868.28,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 4,
+    "amount" : 69868.28,
+    "status" : "UNPAID"
+  } ]
+}, {
+  "number" : 9,
+  "duration" : 5,
+  "downPayment" : 1000000.89,
+  "rate" : 18,
+  "leasingContractStatus" : "ACTIVE",
+  "car" : {
+    "vin" : "REW1230J1LCJBLE10",
+    "brand" : "2",
+    "model" : "",
+    "year" : 2023,
+    "price" : 4000000,
+    "statusAboutLeasing" : "IN_LEASING"
+  },
+  "customer" : {
+    "id" : 4,
+    "name" : "Хренов Фантаз Напрячьевич",
+    "passport" : "9054836821",
+    "phone" : "+7582231234"
+  },
+  "payments" : [ {
+    "paymentNumber" : 1,
+    "amount" : 627267.78,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 2,
+    "amount" : 627267.78,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 3,
+    "amount" : 627267.78,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 4,
+    "amount" : 627267.78,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 5,
+    "amount" : 627267.78,
+    "status" : "UNPAID"
+  } ]
+}, {
+  "number" : 10,
+  "duration" : 4,
+  "downPayment" : 730127.59,
+  "rate" : 18,
+  "leasingContractStatus" : "ACTIVE",
+  "car" : {
+    "vin" : "0876ASDFGHJK45678",
+    "brand" : "fghjkl",
+    "model" : "0oij",
+    "year" : 2001,
+    "price" : 3100000,
+    "statusAboutLeasing" : "IN_LEASING"
+  },
+  "customer" : {
+    "id" : 4,
+    "name" : "Хренов Фантаз Напрячьевич",
+    "passport" : "9054836821",
+    "phone" : "+7582231234"
+  },
+  "payments" : [ {
+    "paymentNumber" : 1,
+    "amount" : 614851.04,
+    "status" : "PAID"
+  }, {
+    "paymentNumber" : 2,
+    "amount" : 614851.04,
+    "status" : "PAID"
+  }, {
+    "paymentNumber" : 3,
+    "amount" : 614851.04,
+    "status" : "PAID"
+  }, {
+    "paymentNumber" : 4,
+    "amount" : 614851.04,
+    "status" : "UNPAID"
+  } ]
+}, {
+  "number" : 11,
+  "duration" : 5,
+  "downPayment" : 1345678.78,
+  "rate" : 18,
+  "leasingContractStatus" : "ACTIVE",
+  "car" : {
+    "vin" : "BBC17JB147AR22718",
+    "brand" : "Lambo",
+    "model" : "Huyambo",
+    "year" : 2019,
+    "price" : 3050000,
+    "statusAboutLeasing" : "IN_LEASING"
+  },
+  "customer" : {
+    "id" : 3,
+    "name" : "Аистов Эраст Модестович",
+    "passport" : "4509638231",
+    "phone" : "+7231231234"
+  },
+  "payments" : [ {
+    "paymentNumber" : 1,
+    "amount" : 356355.37,
+    "status" : "PAID"
+  }, {
+    "paymentNumber" : 2,
+    "amount" : 356355.37,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 3,
+    "amount" : 356355.37,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 4,
+    "amount" : 356355.37,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 5,
+    "amount" : 356355.37,
+    "status" : "UNPAID"
+  } ]
+}, {
+  "number" : 12,
+  "duration" : 4,
+  "downPayment" : 730127.59,
+  "rate" : 18,
+  "leasingContractStatus" : "ACTIVE",
+  "car" : {
+    "vin" : "0876ASDFGHJK45678",
+    "brand" : "fghjkl",
+    "model" : "0oij",
+    "year" : 2001,
+    "price" : 3100000,
+    "statusAboutLeasing" : "IN_LEASING"
+  },
+  "customer" : {
+    "id" : 4,
+    "name" : "Хренов Фантаз Напрячьевич",
+    "passport" : "9054836821",
+    "phone" : "+7582231234"
+  },
+  "payments" : [ {
+    "paymentNumber" : 1,
+    "amount" : 614851.04,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 2,
+    "amount" : 614851.04,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 3,
+    "amount" : 614851.04,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 4,
+    "amount" : 614851.04,
+    "status" : "UNPAID"
+  } ]
+}, {
+  "number" : 13,
+  "duration" : 4,
+  "downPayment" : 730127.59,
+  "rate" : 18,
+  "leasingContractStatus" : "ACTIVE",
+  "car" : {
+    "vin" : "0876ASDFGHJK45678",
+    "brand" : "fghjkl",
+    "model" : "0oij",
+    "year" : 2001,
+    "price" : 3100000,
+    "statusAboutLeasing" : "IN_LEASING"
+  },
+  "customer" : {
+    "id" : 4,
+    "name" : "Хренов Фантаз Напрячьевич",
+    "passport" : "9054836821",
+    "phone" : "+7582231234"
+  },
+  "payments" : [ {
+    "paymentNumber" : 1,
+    "amount" : 614851.04,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 2,
+    "amount" : 614851.04,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 3,
+    "amount" : 614851.04,
+    "status" : "UNPAID"
+  }, {
+    "paymentNumber" : 4,
+    "amount" : 614851.04,
+    "status" : "UNPAID"
+  } ]
 } ]

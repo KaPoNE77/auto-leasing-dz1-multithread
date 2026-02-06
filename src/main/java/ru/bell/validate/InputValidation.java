@@ -1,5 +1,7 @@
 package ru.bell.validate;
 
+import static java.util.Collections.replaceAll;
+
 /**
  * Утилитный класс для валидации пользовательского ввода.
  * <p>
@@ -10,7 +12,7 @@ package ru.bell.validate;
  * Класс не хранит состояние и предназначен исключительно
  * для проверки входных параметров.
  */
-public class InputValidation {
+public final class InputValidation {
 
     /**
      * Проверяет корректность VIN-номера.
@@ -119,5 +121,17 @@ public class InputValidation {
      */
     public static boolean idValidation (String id) {
         return id != null && id.matches("[1-9]\\d*");
+    }
+
+    public static String changeDotOnComma(String valueText) {
+        return valueText.replaceAll("\\.", ",").replaceAll(" ", "");
+    }
+
+    public static String normalize(String text) {
+        return text
+                .replace("₽", "")
+                .replace("\u00A0", "")
+                .replace(" ", "")
+                .replace(".", ",");
     }
 }

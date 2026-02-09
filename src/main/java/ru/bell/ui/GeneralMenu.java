@@ -6,6 +6,7 @@ import ru.bell.services.LeasingContractService;
 
 import java.util.Scanner;
 
+import static ru.bell.config.AsyncExecutor.shutdown;
 import static ru.bell.constant.Constants.NOT_FOUND_REPEAT;
 
 /**
@@ -76,6 +77,14 @@ public class GeneralMenu {
                 """);
     }
 
+    private Integer readInt() {
+        try {
+            return Integer.parseInt(scanner.nextLine().trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     /**
      * Запускает основной цикл работы приложения.
      * <p>
@@ -88,9 +97,14 @@ public class GeneralMenu {
 
         while (running) {
             menuMessage();
+            Integer choice = readInt();
 
-            int choice = scanner.nextInt();
-            scanner.nextLine();
+//            int choice = scanner.nextInt();
+//            scanner.nextLine();
+            if (choice == null) {
+                System.out.println("Введите число");
+                continue;
+            }
 
             switch (choice) {
                 case 1:
@@ -107,6 +121,7 @@ public class GeneralMenu {
                     break;
                 case 0:
                     System.out.println("Выходим из приложения.");
+                    shutdown();
                     System.exit(0);
                     break;
                 default:

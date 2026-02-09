@@ -1,6 +1,6 @@
 package ru.bell.validate;
 
-import static java.util.Collections.replaceAll;
+import java.time.Year;
 
 /**
  * Утилитный класс для валидации пользовательского ввода.
@@ -12,7 +12,7 @@ import static java.util.Collections.replaceAll;
  * Класс не хранит состояние и предназначен исключительно
  * для проверки входных параметров.
  */
-public final class InputValidation {
+public class InputValidation {
 
     /**
      * Проверяет корректность VIN-номера.
@@ -46,8 +46,10 @@ public final class InputValidation {
      */
     public static boolean yearValidation(Integer year) {
         if (year == null) return false;
+        int current = Year.now().getValue();
         String s = year.toString();
-        return s.matches("\\d{4}") && year >= 2000 && year <= 2025;
+        //return s.matches("\\d{4}") && year >= 2000 && year <= 2025;
+        return year >= 2000 && year <= current;
     }
 
     /**
@@ -121,17 +123,5 @@ public final class InputValidation {
      */
     public static boolean idValidation (String id) {
         return id != null && id.matches("[1-9]\\d*");
-    }
-
-    public static String changeDotOnComma(String valueText) {
-        return valueText.replaceAll("\\.", ",").replaceAll(" ", "");
-    }
-
-    public static String normalize(String text) {
-        return text
-                .replace("₽", "")
-                .replace("\u00A0", "")
-                .replace(" ", "")
-                .replace(".", ",");
     }
 }

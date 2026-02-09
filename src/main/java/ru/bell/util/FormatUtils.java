@@ -1,4 +1,4 @@
-package util;
+package ru.bell.util;
 
 import java.math.BigDecimal;
 import java.text.NumberFormat;
@@ -35,6 +35,7 @@ public final class FormatUtils {
      * без дробной части
      */
     public static String formatRuble(BigDecimal amount) {
+        if (amount == null) return "0 ₽";
         NumberFormat format = NumberFormat.getCurrencyInstance(new Locale("ru", "RU"));
         format.setMaximumFractionDigits(0);
         format.setMinimumFractionDigits(0);
@@ -52,6 +53,7 @@ public final class FormatUtils {
      * с двумя знаками после запятой
      */
     public static String formatRubleWithCents(BigDecimal amount) {
+        if (amount == null) return "0,00 ₽";
         NumberFormat format = NumberFormat.getCurrencyInstance(new Locale("ru", "RU"));
         format.setMaximumFractionDigits(2);
         format.setMinimumFractionDigits(2);

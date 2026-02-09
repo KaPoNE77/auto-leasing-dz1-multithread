@@ -1,4 +1,4 @@
-package util;
+package ru.bell.util;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JavaType;
@@ -65,9 +65,13 @@ public final class JsonFileUtils {
      * @param <T> тип элементов массива
      * @throws IllegalStateException если произошла ошибка записи файла
      */
-    public static <T> void writeJsonArray(String path, List<T> data) {
+    public static synchronized <T> void writeJsonArray(String path, List<T> data) {
         Path pathWrite = Path.of(path);
         try {
+            // Создадим дирректории при необходимости
+            if (pathWrite.getParent() != null) {
+                Files.createDirectories(pathWrite.getParent());
+            }
             MAPPER.writerWithDefaultPrettyPrinter()
                     .writeValue(pathWrite.toFile(), data);
         } catch (IOException e) {

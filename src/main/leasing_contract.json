@@ -21,7 +21,7 @@
   "payments" : [ {
     "paymentNumber" : 1,
     "amount" : 82511.99,
-    "status" : "UNPAID"
+    "status" : "PAID"
   }, {
     "paymentNumber" : 2,
     "amount" : 82511.99,
@@ -172,11 +172,11 @@
   "payments" : [ {
     "paymentNumber" : 1,
     "amount" : 82511.99,
-    "status" : "UNPAID"
+    "status" : "PAID"
   }, {
     "paymentNumber" : 2,
     "amount" : 82511.99,
-    "status" : "UNPAID"
+    "status" : "PAID"
   }, {
     "paymentNumber" : 3,
     "amount" : 82511.99,
@@ -399,7 +399,7 @@
   "duration" : 4,
   "downPayment" : 730127.59,
   "rate" : 18,
-  "leasingContractStatus" : "ACTIVE",
+  "leasingContractStatus" : "CLOSED",
   "car" : {
     "vin" : "0876ASDFGHJK45678",
     "brand" : "fghjkl",
@@ -429,7 +429,7 @@
   }, {
     "paymentNumber" : 4,
     "amount" : 614851.04,
-    "status" : "UNPAID"
+    "status" : "PAID"
   } ]
 }, {
   "number" : 11,

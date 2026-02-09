@@ -7,18 +7,27 @@ import ru.bell.model.Car;
 import ru.bell.model.Customer;
 import ru.bell.model.LeasingContract;
 import ru.bell.model.Payment;
+import ru.bell.ui.PaymentsMenu;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import static java.lang.String.format;
 import static java.lang.String.valueOf;
+import static ru.bell.config.AsyncExecutor.submitIo;
+import static ru.bell.config.AsyncExecutor.submitWork;
 import static ru.bell.validate.InputValidation.customerValidation;
-import static util.FormatUtils.formatRuble;
-import static util.FormatUtils.formatRubleWithCents;
-import static util.JsonFileUtils.readJsonArray;
-import static util.JsonFileUtils.writeJsonArray;
+import static ru.bell.util.FormatUtils.formatRuble;
+import static ru.bell.util.FormatUtils.formatRubleWithCents;
+import static ru.bell.util.JsonFileUtils.readJsonArray;
+import static ru.bell.util.JsonFileUtils.writeJsonArray;
 
 /**
  * Сервис для работы с лизинговыми договорами.
@@ -40,16 +49,19 @@ public class LeasingContractService {
      */
     private final CarService carService;
 
+    private final CopyOnWriteArrayList<LeasingContract> leasingContracts = new CopyOnWriteArrayList<>();
+    private final AtomicBoolean loaded = new AtomicBoolean(false);
+
     /**
      * Список всех лизинговых договоров.
      */
-    private final List<LeasingContract> leasingContracts;
+    //private final List<LeasingContract> leasingContracts;
 
     /**
      * Список платежей текущего договора.
      */
     private List<Payment> payments;
-
+//
     /**
      * Текущий активный договор.
      */
@@ -68,7 +80,7 @@ public class LeasingContractService {
     /**
      * Форматтер для отображения денежных значений.
      */
-    private final DecimalFormat df = new DecimalFormat("0,00");
+    private final DecimalFormat df = new DecimalFormat("0.00");
 
     /**
      * Создаёт экземпляр сервиса лизинговых договоров.
@@ -79,7 +91,33 @@ public class LeasingContractService {
      */
     public LeasingContractService(CarService carService) {
         this.carService = carService;
-        leasingContracts = readJsonArray(path_to_leasing_contract_file, LeasingContract.class);
+        //leasingContracts = (CopyOnWriteArrayList<LeasingContract>) readJsonArray(path_to_leasing_contract_file, LeasingContract.class);
+
+
+        Thread loader = new Thread(() -> {
+            try {
+                List<LeasingContract> data =
+                        readJsonArray(path_to_leasing_contract_file, LeasingContract.class);
+                leasingContracts.addAll(data);
+            } catch (Exception e) {
+                System.out.println("Ошибка загрузки договоров: " + e.getMessage());
+            } finally {
+                loaded.set(true);
+            }
+        }, "contracts-loader");
+        loader.start();
+    }
+
+    public boolean isLoaded() {
+        return loaded.get();
+    }
+
+    private boolean ensureLoadedOrMessage() {
+        if (!isLoaded() || !carService.isLoaded()) {
+            System.out.println("Данные ещё грузятся, пожалуйста, подождите...");
+            return false;
+        }
+        return true;
     }
 
     /**
@@ -101,17 +139,61 @@ public class LeasingContractService {
      * @return созданный лизинговый договор
      */
     public LeasingContract addLeasingContract(String vin, BigDecimal downPayment, Integer duration, Customer customer) {
+        if (!ensureLoadedOrMessage()) return null;
+
+        if (customer == null) {
+            System.out.println("Клиент не найден");
+            return null;
+        }
+        if (duration == null || duration <= 0) {
+            System.out.println("Срок договора введён некорректно");
+            return null;
+        }
+        if (downPayment == null || downPayment.signum() < 0) {
+            System.out.println("Первоначальный взнос введён некорректно");
+            return null;
+        }
+        Car car = carService.findByVin(vin).orElse(null);
+        if (car == null) {
+            System.out.println("Автомобиль с таким VIN не найден");
+            return null;
+        }
+        if (car.getStatusAboutLeasing() != CarStatus.AVAILABLE_FOR_LEASING) {
+            System.out.println("Автомобиль недоступен для лизинга");
+            return null;
+        }
+        if (downPayment.compareTo(car.getPrice()) >= 0) {
+            System.out.println("Первоначальный взнос не может быть больше или равен стоимости");
+            return null;
+        }
         int id = generateId();
-        payments = new ArrayList<>();
-        Car car = carService.searchCarFromVin(vin);
+
         BigDecimal monthPay = calculationRate(car, downPayment, duration);
-        listOfPayments(monthPay, duration);
-        LeasingContract newLeasingContract = new LeasingContract(id, duration, downPayment, rateConstatnt, car, customer, payments);
-        car.setStatusAboutLeasing(CarStatus.IN_LEASING);
+//        listOfPayments(monthPay, duration);
+//        LeasingContract newLeasingContract = new LeasingContract(id, duration, downPayment, rateConstatnt, car, customer, payments);
+//        car.setStatusAboutLeasing(CarStatus.IN_LEASING);
+//        carService.setLeasingStatus(car.getVin());
+//        leasingContracts.add(newLeasingContract);
+//        writeJsonArray(path_to_leasing_contract_file, leasingContracts);
+//        return newLeasingContract;
+        if (monthPay == null) {
+            System.out.println("Не удалось рассчитать ежемесячный платёж");
+            return null;
+        }
+
+        List<Payment> payments = new ArrayList<>();
+        for (int i = 0; i < duration; i++) {
+            payments.add(new Payment(i + 1, monthPay));
+        }
+
+        LeasingContract newContract = new LeasingContract(id, duration, downPayment, rateConstatnt, car, customer, payments);
+
+        // Меняем статус автомобиля потокобезопасно
         carService.setLeasingStatus(car.getVin());
-        leasingContracts.add(newLeasingContract);
-        writeJsonArray(path_to_leasing_contract_file, leasingContracts);
-        return newLeasingContract;
+        leasingContracts.add(newContract);
+        saveAsync();
+
+        return newContract;
     }
 
     /**
@@ -122,13 +204,15 @@ public class LeasingContractService {
      * либо сообщение об отсутствии договора
      */
     public List<String> getActivesContract(String number) {
+        if (!ensureLoadedOrMessage()) return List.of("Данные ещё грузятся, пожалуйста, подождите");
         LeasingContract contract = findByNumber(number);
-        if (contract != null) {
-
-            return getContractInfoLines(contract);
-        } else {
-           return List.of("Договор не найден");
-        }
+//        if (contract != null) {
+//
+//            return getContractInfoLines(contract);
+//        } else {
+//           return List.of("Договор не найден");
+//        }
+        return contract != null ? getContractInfoLines(contract) : List.of("Договор не найден.");
     }
 
     /**
@@ -139,6 +223,7 @@ public class LeasingContractService {
      * если договоры не найдены
      */
     public List<String> getHistoryOfContractsForCustomer(String name) {
+        if (!ensureLoadedOrMessage()) return List.of("Данные ещё грузятся, пожалуйста, подождите");
         if (!customerValidation(name)) {
             return List.of("Клиент не найден");
         }
@@ -146,7 +231,8 @@ public class LeasingContractService {
                 .filter(c -> c.getCustomer() != null)
                 .filter(c -> c.getCustomer().getName().equals(name))
                 .map(LeasingContract::getNumber)// или getId()
-                .map(x -> valueOf(x))
+//                .map(x -> valueOf(x))
+                .map(String::valueOf)
                 .toList();
         return numberContract.isEmpty()? List.of("Договора не найдены"): numberContract;
     }
@@ -160,13 +246,16 @@ public class LeasingContractService {
      */
 
     private BigDecimal calculationRate(Car car, BigDecimal downPayment, Integer duration) {
-        int months;
-        try {
-            months = duration;
-            if (months <= 0) return null;
-        } catch (NumberFormatException e) {
-            return null;
-        }
+//        int months;
+//        try {
+//            months = duration;
+//            if (months <= 0) return null;
+//        } catch (NumberFormatException e) {
+//            return null;
+//        }
+        int months = duration;
+        if (months <= 0) return null;
+
         BigDecimal credit = car.getPrice().subtract(downPayment);
         if (credit.signum() <= 0) return null;
         BigDecimal r = BigDecimal.valueOf(rateConstatnt)
@@ -183,27 +272,33 @@ public class LeasingContractService {
                 .setScale(2, RoundingMode.HALF_UP);
     }
 
-    /**
-     * Формирует список платежей для договора.
-     *
-     * @param payment  размер ежемесячного платежа
-     * @param duration срок договора в месяцах
-     */
-    public void listOfPayments (BigDecimal payment, Integer duration) {
-        for (int i = 0; i < duration; i++) {
-            payments.add(new Payment(i + 1, payment));
-        }
+//    /**
+//     * Формирует список платежей для договора.
+//     *
+//     * @param payment  размер ежемесячного платежа
+//     * @param duration срок договора в месяцах
+//     */
+//    public void listOfPayments (BigDecimal payment, Integer duration) {
+//        for (int i = 0; i < duration; i++) {
+//            payments.add(new Payment(i + 1, payment));
+//        }
+//    }
+
+    public String getFirstPayment(LeasingContract contract) {
+        if (contract == null || contract.getPayments().isEmpty()) return "0.00";
+        df.setRoundingMode(RoundingMode.HALF_UP);
+        return df.format(contract.getPayments().get(0).getAmount());
     }
 
-    /**
-     * Возвращает сумму первого платежа в отформатированном виде.
-     *
-     * @return сумма первого платежа
-     */
-    public String getFirstPayment() {
-        df.setRoundingMode(RoundingMode.HALF_UP);
-        return df.format(payments.get(0).getAmount());
-    }
+//    /**
+//     * Возвращает сумму первого платежа в отформатированном виде.
+//     *
+//     * @return сумма первого платежа
+//     */
+//    public String getFirstPayment() {
+//        df.setRoundingMode(RoundingMode.HALF_UP);
+//        return df.format(payments.get(0).getAmount());
+//    }
 
     /**
      * Генерирует номер договора.
@@ -214,34 +309,170 @@ public class LeasingContractService {
         if (leasingContracts.isEmpty()) {
             return 1;
         }
-        return
-                leasingContracts.getLast().getNumber() + 1;
+//        return leasingContracts.getLast().getNumber() + 1;
+        return leasingContracts.stream()
+                .mapToInt(LeasingContract::getNumber)
+                .max()
+                .orElse(0) + 1;
     }
 
-    /**
-     * Метод изменяет статус договора на "Закрыт"
-     */
-    public void setClosedContractAfterLastPayment() {
-        if (leasingContract.getPayments().stream()
-                .filter(x -> x.getStatus() == PaymentStatus.UNPAID)
-                .toList().isEmpty()) {
-            leasingContract.setLeasingContractStatus(LeasingContractStatus.CLOSED);
-            leasingContracts.add(leasingContract);
-            save();
-            System.out.println("Все платежи выполнены, договор закрыт.");
-        }
-    }
-
-    /**
-     * Возвращает список платежей по номеру договора.
-     *
-     * @param contractNumber номер договора
-     * @return неизменяемый список платежей
-     */
-    public List<Payment> getPaymentsByContractNumber(String contractNumber) {
+    public List<Payment> getPaymentsByContractNumber (String contractNumber) {
+        if (!ensureLoadedOrMessage()) return List.of();
         LeasingContract contract = findByNumber(contractNumber);
+        if (contract == null) {
+            System.out.println("Договор не найден");
+            return List.of();
+        }
         return List.copyOf(contract.getPayments());
     }
+
+    /**
+     * Асинхронная обработка платежа:
+     * - проверка суммы
+     * - оплата следующего платежа
+     * - закрытие договора при последнем платеже
+     * - возврат автомобиля в статус "доступен"
+     */
+    public Future<String> processPaymentAsync(String contractNumber, BigDecimal inputAmount) {
+//        if (!ensureLoadedOrMessage()) return;
+        return submitWork(() -> {
+            LeasingContract contract = findByNumber(contractNumber);
+            if (contract == null) {
+                return "Договор не найден";
+            }
+            synchronized (contract) {
+                if (contract.getLeasingContractStatus() == LeasingContractStatus.CLOSED) {
+                    return "Все платежи выполнены. Договор закрыт.";
+                }
+
+                Payment next = contract.getPayments().stream()
+                        .filter(p -> p.getStatus() == PaymentStatus.UNPAID)
+                        .findFirst()
+                        .orElse(null);
+
+                if (next == null) {
+                    contract.setLeasingContractStatus(LeasingContractStatus.CLOSED);
+                    carService.returnToAvailable(contract.getCar().getVin());
+                    saveAsync();
+                    return "Все платежи выполнены. Договор закрыт.";
+                }
+
+                if (inputAmount == null || next.getAmount().compareTo(inputAmount) != 0) {
+                    return "Платёж НЕ зачислен: неверная сумма";
+                }
+
+                Payment paid = contract.payNextPayment();
+                if (paid == null) {
+                    return "Нет неоплаченных платежей";
+                }
+
+                saveAsync();
+
+                String paidMonth = String.format("Платёж зачислен! (%s ₽, месяц %s)%n",
+                        df.format(paid.getAmount()), paid.getPaymentNumber());
+
+                boolean hasUnpaid = contract.getPayments().stream()
+                        .anyMatch(p -> p.getStatus() == PaymentStatus.UNPAID);
+
+                if (!hasUnpaid) {
+                    contract.setLeasingContractStatus(LeasingContractStatus.CLOSED);
+                    carService.returnToAvailable(contract.getCar().getVin());
+                    saveAsync();
+                    return paidMonth + System.lineSeparator() + "Все платежи выполнены, договор закрыт. Автомобиль снова доступен.";
+                }
+                return paidMonth;
+            }
+        });
+    }
+
+    // переписать верхний метод - public Future<String> processPaymentAsync(String contractNumber, BigDecimal inputAmount) {
+    //
+    //    return submitWork(() -> {
+    //        LeasingContract contract = findByNumber(contractNumber);
+    //        if (contract == null) {
+    //            return "Договор не найден";
+    //        }
+    //
+    //        synchronized (contract) {
+    //
+    //            if (contract.getLeasingContractStatus() == LeasingContractStatus.CLOSED) {
+    //                return "Все платежи выполнены. Договор закрыт.";
+    //            }
+    //
+    //            Payment next = contract.getPayments().stream()
+    //                    .filter(p -> p.getStatus() == PaymentStatus.UNPAID)
+    //                    .findFirst()
+    //                    .orElse(null);
+    //
+    //            if (next == null) {
+    //                contract.setLeasingContractStatus(LeasingContractStatus.CLOSED);
+    //                carService.returnToAvailale(contract.getCar().getVin());
+    //                saveAsync();
+    //                return "Все платежи выполнены. Договор закрыт.";
+    //            }
+    //
+    //            if (inputAmount == null || next.getAmount().compareTo(inputAmount) != 0) {
+    //                return "Платёж НЕ зачислен: неверная сумма";
+    //            }
+    //
+    //            Payment paid = contract.payNextPayment();
+    //            if (paid == null) {
+    //                return "Нет неоплаченных платежей";
+    //            }
+    //
+    //            // 1 раз сохраним после оплаты (дальше может быть закрытие)
+    //            saveAsync();
+    //
+    //            String paidMsg = String.format("Платёж зачислен! (%s ₽, месяц %s)",
+    //                    df.format(paid.getAmount()),
+    //                    paid.getPaymentNumber());
+    //
+    //            boolean hasUnpaid = contract.getPayments().stream()
+    //                    .anyMatch(p -> p.getStatus() == PaymentStatus.UNPAID);
+    //
+    //            if (!hasUnpaid) {
+    //                contract.setLeasingContractStatus(LeasingContractStatus.CLOSED);
+    //                carService.returnToAvailale(contract.getCar().getVin());
+    //                saveAsync();
+    //                return paidMsg + System.lineSeparator()
+    //                        + "Все платежи выполнены, договор закрыт. Автомобиль снова доступен.";
+    //            }
+    //
+    //            return paidMsg;
+    //        }
+    //    });
+    //}
+
+    public boolean isContractClosed (String numberContract) {
+        if (!ensureLoadedOrMessage()) return false;
+        LeasingContract contract = findByNumber(numberContract);
+        return contract != null && contract.getLeasingContractStatus() == LeasingContractStatus.CLOSED;
+    }
+
+//    /**
+//     * Метод изменяет статус договора на "Закрыт"
+//     */
+//    public void setClosedContractAfterLastPayment() {
+//        if (leasingContract.getPayments().stream()
+//                .filter(x -> x.getStatus() == PaymentStatus.UNPAID)
+//                .toList().isEmpty()) {
+//            leasingContract.setLeasingContractStatus(LeasingContractStatus.CLOSED);
+//            leasingContracts.add(leasingContract);
+//            save();
+//            System.out.println("Все платежи выполнены, договор закрыт.");
+//        }
+//    }
+
+//    /**
+//     * Возвращает список платежей по номеру договора.
+//     *
+//     * @param contractNumber номер договора
+//     * @return неизменяемый список платежей
+//     */
+//    public List<Payment> getPaymentsByContractNumber(String contractNumber) {
+//        LeasingContract contract = findByNumber(contractNumber);
+//        return List.copyOf(contract.getPayments());
+//    }
 
     /**
      * Возвращает список всех договоров.
@@ -260,6 +491,12 @@ public class LeasingContractService {
      */
     public boolean checkContractStatus(String numberContract) {
         leasingContract = findByNumber(numberContract);
+
+        if (leasingContract == null) {
+            System.out.println("Договор не найден");
+            return false;
+        }
+
         return leasingContract.getLeasingContractStatus().equals(LeasingContractStatus.CLOSED);
     }
 
@@ -303,11 +540,15 @@ public class LeasingContractService {
                 .orElse(null);
     }
 
-    /**
+     /**
      * Сохраняет список договоров в JSON-файл.
      */
-    public void save() {
-        writeJsonArray(path_to_leasing_contract_file, leasingContracts);
+    public void saveAsync() {
+        submitIo(() -> writeJsonArray(path_to_leasing_contract_file, List.copyOf(leasingContracts)));
+    }
+
+    public boolean hasSelectedContract() {
+        return leasingContract != null;
     }
 
     /**

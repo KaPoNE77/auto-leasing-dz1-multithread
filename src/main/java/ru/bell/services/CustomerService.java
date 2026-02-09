@@ -4,11 +4,14 @@ import ru.bell.model.Customer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
 
+import static ru.bell.config.AsyncExecutor.submitIo;
 import static ru.bell.validate.InputValidation.*;
-import static util.JsonFileUtils.readJsonArray;
-import static util.JsonFileUtils.writeJsonArray;
+import static ru.bell.util.JsonFileUtils.readJsonArray;
+import static ru.bell.util.JsonFileUtils.writeJsonArray;
 
 /**
  * Сервис для работы с клиентами.
@@ -23,10 +26,13 @@ import static util.JsonFileUtils.writeJsonArray;
  */
 public class CustomerService {
 
-    /**
-     * Внутренняя коллекция клиентов.
-     */
-    private List<Customer> customers;
+    private final CopyOnWriteArrayList<Customer> customers = new CopyOnWriteArrayList<>();
+    private final AtomicBoolean loaded = new AtomicBoolean(false);
+
+//    /**
+//     * Внутренняя коллекция клиентов.
+//     */
+//    private List<Customer> customers;
 
     /**
      * Путь к JSON-файлу, содержащему список клиентов.
@@ -40,7 +46,25 @@ public class CustomerService {
      * из JSON-файла.
      */
     public CustomerService() {
-        customers = readJsonArray(path_to_customer_file, Customer.class);
+        Thread loader = new Thread(() -> {
+            List<Customer> data = readJsonArray(path_to_customer_file, Customer.class);
+            customers.addAll(data);
+            loaded.set(true);
+        }, "customer-loader");
+        loader.start();
+//        customers = readJsonArray(path_to_customer_file, Customer.class);
+    }
+
+    public boolean isLoaded() {
+        return loaded.get();
+    }
+
+    private boolean ensureLoadedOrMessage() {
+        if (!isLoaded()) {
+            System.out.println("Данные ещё загружаются, пожалуйста, подождите...");
+            return false;
+        }
+        return true;
     }
 
     /**
@@ -52,11 +76,34 @@ public class CustomerService {
      * @return добавленный объект {@link Customer}
      */
     public Customer addCustomer(String name, String passport, String phone) {
+        if (!ensureLoadedOrMessage()) return null;
+
+        if (name == null || name.isBlank()) {
+            System.out.println("ФИО введено некорректно");
+            return null;
+        }
+        if (!passportValidation(passport)) {
+            System.out.println("Номер паспорта введён некорректно");
+            return null;
+        }
+        if (!phoneValidation(phone)) {
+            System.out.println("Номер телефона введён некорректно");
+            return null;
+        }
+        if(existsPassport(passport)) {
+            System.out.println("Номер паспорта не уникален");
+            return null;
+        }
+        if (existsPhone(phone)) {
+            System.out.println("Номер телефона не уникален");
+            return null;
+        }
+
         int id = generateId();
 
         Customer newCustomer = new Customer(id, name, passport, phone);
         customers.add(newCustomer);
-        writeJsonArray(path_to_customer_file, customers);
+        saveAsync();
         return newCustomer;
     }
 
@@ -70,11 +117,24 @@ public class CustomerService {
      * @return новый идентификатор клиента
      */
     private int generateId() {
-        if (customers.isEmpty()) {
-            return 1;
-        } else {
-            return customers.getLast().getId() + 1;
-        }
+        if (!ensureLoadedOrMessage()) return 1;
+//        if (customers.isEmpty()) {
+//            return 1;
+//        } else {
+//            return customers.getLast().getId() + 1;
+//        }
+        return customers.stream()
+                .mapToInt(Customer::getId).max().orElse(0) + 1;
+    }
+
+    public boolean existsPassport(String passport) {
+        if (!ensureLoadedOrMessage()) return false;
+        return customers.stream().anyMatch(c -> c.getPassport().equals(passport));
+    }
+
+    public boolean existsPhone(String phone) {
+        if (!ensureLoadedOrMessage()) return false;
+        return customers.stream().anyMatch(c -> c.getPhone().equals(phone));
     }
 
     /**
@@ -86,6 +146,7 @@ public class CustomerService {
      * @return неизменяемый список клиентов
      */
     public List<Customer> viewCustomers() {
+        if (!ensureLoadedOrMessage()) return List.of();
         return List.copyOf(customers);
     }
 
@@ -104,52 +165,30 @@ public class CustomerService {
      * @return найденный клиент либо {@code null}, если клиент не найден
      * или ввод некорректен
      */
-//    public Customer searchForLeasingContract(String parameter) {
-//
-//        if (idValidation(parameter)) {
-//            return findCustomer(
-//                    c -> c.getId() == Integer.parseInt(parameter),
-//                    "Клиент с таким ID не найден"
-//            );
-//        }
-//        if (customerValidation(parameter)) {
-//            return findCustomer(
-//                    c -> c.getName().equals(parameter),
-//                    "Клиент с таким ФИО не найден"
-//            );
-//        }
-//        if (phoneValidation(parameter)) {
-//            return findCustomer(
-//                    c -> c.getPhone().equals(parameter),
-//                    "Клиент с таким телефоном не найден"
-//            );
-//        }
-//
-//        System.out.println("Некорректный ввод");
-//        return null;
-//    }
-
-    public List<Customer> searchForLeasingContract(String parameter) {
+    public Customer searchForLeasingContract(String parameter) {
+        if (!ensureLoadedOrMessage()) return null;
 
         if (idValidation(parameter)) {
-            return customers.stream()
-                    .filter(c -> c.getId() == Integer.parseInt(parameter))
-                    .toList();
+            return findCustomer(
+                    c -> c.getId() == Integer.parseInt(parameter),
+                    "Клиент с таким ID не найден"
+            );
         }
-
-        if (phoneValidation(parameter)) {
-            return customers.stream()
-                    .filter(c -> c.getPhone().equals(parameter))
-                    .toList();
-        }
-
         if (customerValidation(parameter)) {
-            return customers.stream()
-                    .filter(c -> c.getName().equalsIgnoreCase(parameter))
-                    .toList();
+            return findCustomer(
+                    c -> c.getName().equals(parameter),
+                    "Клиент с таким ФИО не найден"
+            );
+        }
+        if (phoneValidation(parameter)) {
+            return findCustomer(
+                    c -> c.getPhone().equals(parameter),
+                    "Клиент с таким телефоном не найден"
+            );
         }
 
-        return List.of(); // пусто — некорректный ввод или не найдено
+        System.out.println("Некорректный ввод");
+        return null;
     }
 
     /**
@@ -169,7 +208,6 @@ public class CustomerService {
         if (customer == null) {
             System.out.println(notFoundMessage);
         }
-
         return customer;
     }
 
@@ -187,8 +225,10 @@ public class CustomerService {
      * @return список клиентов, удовлетворяющих условиям поиска
      */
     public List<Customer> searchCustomer(String input) {
-        String[] parts = input.trim().split("\\s+");
+        if (!ensureLoadedOrMessage()) return List.of();
+        if (input ==null || input.isBlank()) return List.of();
 
+        String[] parts = input.trim().split("\\s+");
         String passport = null;
         List<String> nameParts = new ArrayList<>();
 
@@ -206,15 +246,17 @@ public class CustomerService {
         return customers.stream()
                 .filter(c -> {
                     boolean passportMatch = finalPassport == null || finalPassport.equals(c.getPassport());
-
                     String customerName = c.getName().toLowerCase();
-
                     boolean nameMatch = finalNameParts.isEmpty() || finalNameParts.stream()
                             .allMatch(customerName::contains);
 
                     return passportMatch && nameMatch;
                 })
                 .toList();
+    }
+
+    public void saveAsync() {
+        submitIo(() -> writeJsonArray(path_to_customer_file, List.copyOf(customers)));
     }
 
     /**

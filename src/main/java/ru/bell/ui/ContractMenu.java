@@ -8,7 +8,6 @@ import ru.bell.services.CustomerService;
 import ru.bell.services.LeasingContractService;
 
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.Scanner;
 
 import static ru.bell.constant.Constants.NOT_FOUND_REPEAT;
@@ -74,6 +73,22 @@ public class ContractMenu {
                 """);
     }
 
+    private Integer readInt() {
+        try {
+            return Integer.parseInt(scanner.nextLine().trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private BigDecimal readBigDecimal() {
+        try {
+            return new BigDecimal(scanner.nextLine().trim());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /**
      * Выводит справочное меню поиска клиента.
      * <p>
@@ -107,57 +122,74 @@ public class ContractMenu {
         while (runner) {
             viewContractMenu();
 
-            int choice = scanner.nextInt();
-            scanner.nextLine();
+//            int choice = scanner.nextInt();
+//            scanner.nextLine();
+
+            Integer choice = readInt();
+            if (choice == null) {
+                System.out.println("Введите число");
+                continue;
+            }
 
             switch (choice) {
                 case 1:
-                    System.out.println("Введите один из параметров: id, ФИО, номер телефона");
-//                    viewSearchContractMenu();
-                    String paramContract = scanner.nextLine();
-                    List<Customer> result = customerService.searchForLeasingContract(paramContract);
-                    if (result.isEmpty()) {
-                        System.out.println("Клиент не найден");
+                    if (!carService.isLoaded() || !customerService.isLoaded() || !leasingContractService.isLoaded()) {
+                        System.out.println("Данные еще загружаются, пожалуйста, подождите...");
                         break;
                     }
-                    if (result.size() > 1) {
-                        System.out.println("Найдено несколько клиентов с таким ФИО");
-                        System.out.println("Введите телефон или номер паспорта для уточнения:");
 
-                        String paramPhone = scanner.nextLine();
+                        System.out.println("Введите один из параметров: id, ФИО, номер телефона");
+                        String paramContract = scanner.nextLine();
+                        Customer customer = customerService.searchForLeasingContract(paramContract);
+                        if (customer == null) break;
 
-                        Customer exactCustomer = result.stream()
-                                .filter(c ->
-                                        c.getPhone().equals(paramPhone)
-                                                || c.getPassport().equals(paramPhone)
-                                )
-                                .findFirst()
-                                .orElse(null);
+                        System.out.println("Выберите свободный автомобиль по VIN: ");
+                        carService.getAvailableCars().forEach(System.out::println);
+                        String vinParam = scanner.nextLine();
 
-                        if (exactCustomer == null) {
-                            System.out.println("Клиент не найден");
-                        } else {
-                            System.out.println("Клиент найден: " + exactCustomer);
+                        System.out.println("Вводим срок договора, мес: ");
+                        Integer duration = readInt();
+                        if (duration == null) {
+                            System.out.println("Некорректный срок");
+                            break;
                         }
-                    }
-//                    List<Customer> customer = customerService.searchForLeasingContract(paramContract);
 
-                    System.out.println("Выберите свободный автомобиль по VIN: ");
-                    carService.getAvailableCars().forEach(System.out::println);
-                    String vinParam = scanner.nextLine();
-                    System.out.println("Вводим срок договора, мес: ");
-                    Integer duration = Integer.parseInt(scanner.nextLine());
-                    System.out.println("Введите первоначальный взнос по договору в формате 0,00");
-                    BigDecimal downPayment = scanner.nextBigDecimal();
-                    LeasingContract newContract = leasingContractService.addLeasingContract(vinParam, downPayment, duration, result.get(0));
-                    System.out.println("Договор создан");
-                    System.out.println("Номер: " + newContract.getNumber());
-                    leasingContractService.save();
-                    System.out.println("График платежей (аннуитет): " + leasingContractService.getFirstPayment());
+                        System.out.println("Введите первоначальный взнос по договору");
+                        BigDecimal downPayment = readBigDecimal();
+                        if (downPayment == null) {
+                            System.out.println("Некорректная сумма");
+                            break;
+                        }
+
+                        LeasingContract newContract = leasingContractService
+                                .addLeasingContract(vinParam, downPayment, duration, customer);
+                        if (newContract == null) break;
+
+                        System.out.println("Договор создан");
+                        System.out.println("Номер: " + newContract.getNumber());
+                        System.out.println("График платежей (аннуитет): "
+                                + leasingContractService.getFirstPayment(newContract));
+
+//                    System.out.println("Введите один из параметров: id, ФИО, номер телефона");
+//                    //viewSearchContractMenu();
+//                    String paramContract = scanner.nextLine();
+//                    Customer customer = customerService.searchForLeasingContract(paramContract);
+//                    System.out.println("Выберите свободный автомобиль по VIN: ");
+//                    carService.getAvailableCars().forEach(System.out::println);
+//                    String vinParam = scanner.nextLine();
+//                    System.out.println("Вводим срок договора, мес: ");
+//                    Integer duration = Integer.parseInt(scanner.nextLine());
+//                    System.out.println("Введите первоначальный взнос по договору");
+//                    BigDecimal downPayment = scanner.nextBigDecimal();
+//                    LeasingContract newContract = leasingContractService.addLeasingContract(vinParam, downPayment, duration, customer);
+//                    System.out.println("Договор создан");
+//                    System.out.println("Номер: " + newContract.getNumber());
+//                    leasingContractService.save();
+//                    System.out.println("График платежей (аннуитет): " + leasingContractService.getFirstPayment());
                     break;
                 case 2:
                     System.out.println("Введите номер договора");
-                    String numberContract = scanner.nextLine();
+                    String numberContract = scanner.nextLine().trim();
                     leasingContractService.getActivesContract(numberContract).forEach(System.out::println);
                     break;
                 case 3:

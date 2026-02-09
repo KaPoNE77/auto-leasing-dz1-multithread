@@ -60,6 +60,22 @@ public class CarMenu {
                 """);
     }
 
+    private Integer readInt() {
+        try {
+            return Integer.parseInt(scanner.nextLine().trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private BigDecimal readBigDecimal() {
+        try {
+            return new BigDecimal(scanner.nextLine().trim());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /**
      * Запускает основной цикл меню автомобилей.
      * <p>
@@ -71,18 +87,28 @@ public class CarMenu {
 
         while (running) {
             menuMessage();
-            int choice = scanner.nextInt();
-            scanner.nextLine();
+//            Integer choice = scanner.nextInt();
+            Integer choice = readInt();
+            if (choice == null) {
+                System.out.println("Введите число");
+                continue;
+            }
+//            scanner.nextLine();
 
             switch (choice) {
                 case 1:
                     contextForAddCar();
                     break;
                 case 2:
-                    System.out.println("\"СПИСОК АВТОМОБИЛЕЙ: \"");
+//                    System.out.println("\"СПИСОК АВТОМОБИЛЕЙ: \"");
+//                    List<Car> viewed = carService.viewCars();
+//                    for (int i = 0; i < viewed.size(); i++) {
+//                        System.out.println((i + 1) +  ". " + viewed.get(i));
+//                    }
                     List<Car> viewed = carService.viewCars();
+                    if (viewed.isEmpty()) break;
                     for (int i = 0; i < viewed.size(); i++) {
-                        System.out.println((i + 1) +  ". " + viewed.get(i));
+                        System.out.println((i + 1) + ". " + viewed.get(i));
                     }
                     break;
                 case 3:
@@ -115,39 +141,90 @@ public class CarMenu {
      * При некорректном вводе VIN метод вызывает сам себя повторно.
      */
     public void contextForAddCar() {
-        System.out.println("\n=== Добавление нового автомобиля ===");
-        System.out.println("Введите VIN:");
-        String vin = scanner.nextLine();
-        if (!vinValidation(vin)) {
-            System.out.println("VIN введён некорректно");
-            contextForAddCar();
+//        System.out.println("\n=== Добавление нового автомобиля ===");
+//        System.out.println("Введите VIN:");
+//        String vin = scanner.nextLine();
+//        if (!vinValidation(vin)) {
+//            System.out.println("VIN введён некорректно");
+//            contextForAddCar();
+//            return;
+//        }
+//        boolean vinExists = carService.getCars().stream()
+//                .anyMatch(car -> car.getVin().equals(vin));
+//        if (vinExists) {
+//            System.out.println("VIN не уникален");
+//            contextForAddCar();
+//            return;
+//        }
+//        System.out.println("Марка: ");
+//        String brand = scanner.nextLine();
+//        System.out.println("Модель: ");
+//        String model = scanner.nextLine();
+//        System.out.println("Год выпуска: ");
+//        Integer year = scanner.nextInt();
+//        scanner.nextLine();
+//        if (!yearValidation(year)) {
+//            System.out.println("Год введён некорректно");
+//            return;
+//        }
+//        System.out.println("Стоимость");
+//        BigDecimal price = scanner.nextBigDecimal();
+//        Car car = carService.addCar(vin, brand, model, year, price);
+//        System.out.printf(
+//                "Автомобиль добавлен! %s",
+//                car.getStatusAboutLeasing() == CarStatus.AVAILABLE_FOR_LEASING
+//                        ? "Статус: доступен"
+//                        : "В лизинге");
+        if (!carService.isLoaded()) {
+            System.out.println("Данные ещё загружаются, пожалуйста, подождите...");
             return;
         }
-        boolean vinExists = carService.getCars().stream()
-                .anyMatch(car -> car.getVin().equals(vin));
-        if (vinExists) {
-            System.out.println("VIN не уникален");
-            contextForAddCar();
+
+        while (true) {
+            System.out.println("\\n=== Добавление нового автомобиля ===");
+
+            System.out.println("Введите VIN:");
+            String vin = scanner.nextLine().trim();
+
+            if (!vinValidation(vin)) {
+                System.out.println("VIN введён некорректно");
+                continue;
+            }
+            if (carService.existsVin(vin)) {
+                System.out.println("VIN не уникален");
+                continue;
+            }
+
+            System.out.println("Марка:");
+            String brand = scanner.nextLine().trim();
+
+            System.out.println("Модель:");
+            String model = scanner.nextLine().trim();
+
+            System.out.println("Год выпуска:");
+            Integer year = readInt();
+            if (year == null || !yearValidation(year)) {
+                System.out.println("Год введён некорректно");
+                continue;
+            }
+
+            System.out.println("Стоимость:");
+            BigDecimal price = readBigDecimal();
+            if (price == null || price.signum() <= 0) {
+                System.out.println("Стоимость введена некорректно");
+                continue;
+            }
+
+            Car car = carService.addCar(vin, brand, model, year, price);
+            if (car == null) return;
+
+            System.out.printf("Автомобиль добавлен! %s%n",
+                    car.getStatusAboutLeasing() == CarStatus.AVAILABLE_FOR_LEASING
+                            ? "Статус: доступен"
+                            : "В лизинге");
             return;
+
+
         }
-        System.out.println("Марка: ");
-        String brand = scanner.nextLine();
-        System.out.println("Модель: ");
-        String model = scanner.nextLine();
-        System.out.println("Год выпуска: ");
-        Integer year = scanner.nextInt();
-        scanner.nextLine();
-        if (!yearValidation(year)) {
-            System.out.println("Год введён некорректно");
-            return;
-        }
-        System.out.println("Стоимость");
-        BigDecimal price = scanner.nextBigDecimal();
-        Car car = carService.addCar(vin, brand, model, year, price);
-        System.out.printf(
-                "Автомобиль добавлен! %s",
-                car.getStatusAboutLeasing() == CarStatus.AVAILABLE_FOR_LEASING
-                        ? "Статус: доступен"
-                        : "В лизинге");
     }
 }

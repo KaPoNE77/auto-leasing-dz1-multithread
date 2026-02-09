@@ -57,6 +57,14 @@ public class CustomerMenu {
                 """);
     }
 
+    private Integer readInt() {
+        try {
+            return Integer.parseInt(scanner.nextLine().trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     /**
      * Запускает основной цикл меню клиентов.
      * <p>
@@ -73,9 +81,15 @@ public class CustomerMenu {
 
         while (running) {
             viewCustomerMenu();
+            Integer choice = readInt();
 
-            int choice = scanner.nextInt();
-            scanner.nextLine();
+//            int choice = scanner.nextInt();
+//            scanner.nextLine();
+
+            if (choice == null) {
+                System.out.println("Введите число");
+                continue;
+            }
 
             switch (choice) {
                 case 1:
@@ -116,43 +130,83 @@ public class CustomerMenu {
      * метод вызывает сам себя повторно.
      */
     public void contextForAddCustomer() {
-        System.out.println("\n=== Добавление нового клиента ===");
-
-        System.out.println("ФИО: ");
-        String name = scanner.nextLine().trim();
-
-        System.out.println("Паспорт: ");
-        String passport = scanner.nextLine().trim();
-
-        if (!passportValidation(passport)) {
-            System.out.println("Номер паспорта введён не корректно");
-            contextForAddCustomer();
-            return;
-        }
-        boolean passportExists = customerService.getCustomers().stream()
-                .anyMatch(customer -> customer.getPassport().equals(passport));
-        if (passportExists) {
-            System.out.println("Номер паспорта не уникален");
-            contextForAddCustomer();
+        if (!customerService.isLoaded()) {
+            System.out.println("Данные ещё загружаются, пожалуйста подождите...");
             return;
         }
 
-        System.out.println("Телефон: ");
-        String phone = scanner.nextLine().trim();
+        while (true) {
+            System.out.println("\\n=== Добавление нового клиента ===");
 
-        if (!phoneValidation(phone)) {
-            System.out.println("Номер телефона введён не корректно");
-            contextForAddCustomer();
+            System.out.println("ФИО: ");
+            String name = scanner.nextLine().trim();
+            if (name.isBlank()) {
+                System.out.println("ФИО введено некорректно");
+                continue;
+            }
+
+            System.out.println("Паспорт: ");
+            String passport = scanner.nextLine().trim();
+            if (!passportValidation(passport)) {
+                System.out.println("Номер паспорта введён не корректно");
+                continue;
+            }
+
+            System.out.println("Телефон: ");
+            String phone = scanner.nextLine().trim();
+            if (!phoneValidation(phone)) {
+                System.out.println("Номер телефона введён не корректно");
+                continue;
+            }
+            if (customerService.existsPhone(phone)) {
+                System.out.println("Номер телефона не уникален");
+                continue;
+            }
+
+            Customer customer = customerService.addCustomer(name, passport, phone);
+            if (customer == null) return;
+
+            System.out.printf("Клиент добавлен! (ID: %d)%n", customer.getId());
             return;
         }
-        boolean phoneExists = customerService.getCustomers().stream()
-                .anyMatch(customer -> customer.getPhone().equals(phone));
-        if (phoneExists) {
-            System.out.println("Номер телефона не уникален");
-            contextForAddCustomer();
-            return;
-        }
-        Customer customer = customerService.addCustomer(name, passport, phone);
-        System.out.printf("Клиент добавлен! (ID: %d)", customer.getId());
+
+//        System.out.println("\n=== Добавление нового клиента ===");
+//
+//        System.out.println("ФИО: ");
+//        String name = scanner.nextLine().trim();
+//
+//        System.out.println("Паспорт: ");
+//        String passport = scanner.nextLine().trim();
+//
+//        if (!passportValidation(passport)) {
+//            System.out.println("Номер паспорта введён не корректно");
+//            contextForAddCustomer();
+//            return;
+//        }
+//        boolean passportExists = customerService.getCustomers().stream()
+//                .anyMatch(customer -> customer.getPassport().equals(passport));
+//        if (passportExists) {
+//            System.out.println("Номер паспорта не уникален");
+//            contextForAddCustomer();
+//            return;
+//        }
+//
+//        System.out.println("Телефон: ");
+//        String phone = scanner.nextLine().trim();
+//
+//        if (!phoneValidation(phone)) {
+//            System.out.println("Номер телефона введён не корректно");
+//            contextForAddCustomer();
+//            return;
+//        }
+//        boolean phoneExists = customerService.getCustomers().stream()
+//                .anyMatch(customer -> customer.getPhone().equals(phone));
+//        if (phoneExists) {
+//            System.out.println("Номер телефона не уникален");
+//            contextForAddCustomer();
+//            return;
+//        }
+//        Customer customer = customerService.addCustomer(name, passport, phone);
+//        System.out.printf("Клиент добавлен! (ID: %d)", customer.getId());
     }
 }
